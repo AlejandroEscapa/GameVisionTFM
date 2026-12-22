@@ -224,7 +224,7 @@ Primera escala de espaciado del sistema (iteración 02/10/2026): **antes no exis
 > `screenPadding`; dentro de `EditProfileScreen` el título va a 16 y sus tarjetas a 24, así que **no
 > comparten línea** — que es la primera regla de `GVScreenHeader`. El relleno de tarjeta también
 > varía (12/16/20/24) y debería ser uno solo. Barrido pendiente, listado en
-> [auditoría de diseño](../docs/plan/auditoria-diseno-2026-10-02.md).
+> [auditoría de diseño](docs/plan/auditoria-diseno-2026-10-02.md).
 
 **Cabeceras (`GVScreenHeader`).** Una sola forma para toda la app:
 
