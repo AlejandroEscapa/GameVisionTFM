@@ -1,7 +1,7 @@
 # AGENTS.md — GameVision (es.androidtfm.gamevision)
 
 Guía completa para agentes y desarrolladores que trabajen en este repositorio.
-Estado descrito aquí: **post-upgrade-2026** (merge `572f732` en `master`).
+El avance por fases está en [`.control/roadmap.md`](.control/roadmap.md).
 El estado previo a la modernización está congelado en [`docs/previous-repo-state.md`](docs/previous-repo-state.md).
 Todo lo que se hizo, commit a commit, está en [`docs/upgrade-2026-changelog.md`](docs/upgrade-2026-changelog.md).
 
@@ -29,21 +29,19 @@ App Android 100% Jetpack Compose (cero layouts XML) para consultar videojuegos
 
 - **Paquete raíz:** `es.androidtfm.gamevision`
 - **Idioma del código/comentarios:** español (mantener en nuevos cambios)
-- **~13.700 líneas de Kotlin** en 84 archivos (main) + 17 de tests (cifras de 30/09/2026,
-  tras F2 y el split D-C2)
 
 ## 2. Comandos esenciales (Git Bash / Windows)
 
 ```bash
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # JDK 21; NO usar ~/.jdks/ms-17.0.17 (corrupto)
 ./gradlew assembleDebug            # APK debug
-./gradlew testDebugUnitTest        # tests unitarios (198 verdes, 02/10/2026)
+./gradlew testDebugUnitTest        # tests unitarios
 ./gradlew connectedDebugAndroidTest # tests UI (requiere emulador/dispositivo)
 ./gradlew assembleRelease          # APK release R8 (~7,5 MB; sin firmar si no hay keystore)
 ```
 
-- `local.properties` (gitignored) contiene: `sdk.dir`, `newsApiKey`, `rawgApiKey`
-  y opcionalmente `storeFile/storePassword/keyAlias/keyPassword`.
+- `local.properties` (gitignored) contiene: `sdk.dir`, `newsApiKey`, `rawgApiKey`,
+  `steamProxyUrl` (sin él, las llamadas a Steam lanzan excepción) y opcionalmente `storeFile/storePassword/keyAlias/keyPassword`.
 - `app/google-services.json` es un **placeholder** (gitignored). Para runtime
   (Auth/Firestore/Google Sign-In) hay que poner el real de la consola de Firebase.
 
@@ -52,8 +50,9 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # JDK 21; NO us
 - **`testDebugUnitTest` puede salir `UP-TO-DATE`** si otra sesión ya compiló y nada cambió. Los
   números reales están en `app/build/test-results/testDebugUnitTest/*.xml`; no te fíes del resumen.
 - **El verde de los unitarios no cubre Firestore.** Son lógica pura (Utils y ViewModels con fakes);
-  los repositorios siguen sin tests de integración. Compilar y ver verde no prueba el modelo de
-  datos: verifica en emulador (`connectedDebugAndroidTest` o a mano con el usuario QA).
+  la integración está en `SocialIntegrationTest` (instrumentado, contra Firestore real con cuentas
+  QA) y solo cubre parte de `SocialRepository` y `LibraryRepository`. Compilar y ver verde no prueba
+  el modelo de datos: verifica en emulador (`connectedDebugAndroidTest` o a mano con el usuario QA).
 - **`firebase-tests/rules.test.mjs` NO descubre reglas nuevas.** Es un script lineal con checks
   explícitos. Si tocas `firebase/firestore.rules` **sin añadir su check**, la suite sigue pasando
   probando una versión que ya no es la que corre. Es la trampa más cara del repo: ya hizo que se
@@ -107,8 +106,9 @@ hardcodeadas en build files).
   palancas + el plugin KGP y re-verificar (checklist en ADR-0004).
 
 **Dagger KSP** no acepta parámetros con valor por defecto en constructores `@Inject`
-("should contain exactly one @Inject constructor"): los ViewModels usan constructor
-primario `@Inject` + constructor secundario sin argumentos para previews.
+("should contain exactly one @Inject constructor"). Si un preview necesita instanciar el
+ViewModel, añade un constructor secundario sin argumentos, como en `SearchViewModel` y
+`NewsViewModel`.
 
 ## 4. Arquitectura
 
@@ -118,11 +118,12 @@ app/src/main/java/es/androidtfm/gamevision/
 ├── MainActivity.kt                 @AndroidEntryPoint; edge-to-edge; MainScreen
 ├── di/
 │   └── AppModule.kt                Singletons: Firestore (caché offline explícita), Auth,
-│                                   Storage, APIs Retrofit, CredentialManager, webClientId,
-│                                   ThemeDataStore, SessionPreferences, CoroutineScope de aplicación
-├── data/                           12 paquetes (verificados 30/09/2026)
+│                                   analítica, APIs Retrofit, Room + GameCatalog,
+│                                   CredentialManager, webClientId, ThemeDataStore,
+│                                   RecoFeedbackStore, SessionPreferences, CoroutineScope
+├── data/
 │   ├── model/                      UserProfile · Social.kt (Friend, ChatMessage, FeedEntry,
-│   │                               GameList, FollowEdge, MilestoneTypes)
+│   │                               GameList, FollowEdge, MilestoneTypes) · TopGame
 │   ├── social/                     SocialLogic.kt — lógica PURA de F2 (JUnit): VisibilityLogic,
 │   │                               FollowLogic, FeedQueryPlanner (chunks, merge, orden,
 │   │                               filterBlocked), MilestonePlanner, ListProgress, PostComposer
@@ -130,11 +131,17 @@ app/src/main/java/es/androidtfm/gamevision/
 │   │                               SessionRepository (SSOT de sesión + Auth + CredentialManager) ·
 │   │                               SavedPassword
 │   ├── repository/                 UserRepository (perfil, amigos, muro; Result) ·
-│   │                               UserIndexPlan (lógia pura de los índices inversos)
+│   │                               SocialRepository (seguir, feed, me gusta, bloqueo, listas) ·
+│   │                               UserIndexPlan (lógica pura de los índices inversos)
 │   ├── library/                    LibraryRepository · LibraryModels · LibraryFilters ·
-│   │                               RatingUtils · DiaryUtils · StatisticsUtils · Platforms
+│   │                               RatingUtils · DiaryUtils · StatisticsUtils · Platforms ·
+│   │                               RecommendationEngine · RecoFeedbackStore · RewindUtils ·
+│   │                               TopGamesLogic
+│   ├── steam/                      SteamRepository · SteamModels (vía proxy, `steam-worker/`)
+│   ├── notifications/              RewindNotifier · RewindAviso · RewindAvisoWorker
 │   ├── hltb/                       HltbClient (aíslado, reintentos) · HltbModels · HltbRepository
-│   ├── storage/                    ProfileImageStorage (foto en profile_images/{uid})
+│   ├── storage/                    ProfileImageStorage (foto en profile_images/{uid}) ·
+│   │                               ShareImageStorage (póster del Rewind, en caché)
 │   ├── analytics/                  AnalyticsLogger · FirebaseAnalyticsLogger
 │   ├── catalog/                    GameCatalog (interfaz) · CatalogGame · CachedGameCatalog
 │   │   ├── rawg/                   RawgGameCatalog ← implementación actual
@@ -142,25 +149,30 @@ app/src/main/java/es/androidtfm/gamevision/
 │   │                               SearchCacheEntity · HltbCacheEntity · Converters
 │   └── (modelos de biblioteca en LibraryModels.kt)
 ├── datastore/
-│   └── DataStoreSettings.kt        ThemeDataStore (tema claro/oscuro, Preferences)
+│   ├── DataStoreSettings.kt        ThemeDataStore (tema claro/oscuro, Preferences)
+│   ├── RecentGamesStore.kt         vistos recientemente (local)
+│   └── SessionPreferences.kt
 ├── retrofit/
-│   ├── RetrofitInstance.kt         2 Rettrofit singletons + Json config (leniente)
+│   ├── RetrofitInstance.kt         clientes RAWG, NewsAPI, CheapShark y proxy de Steam + Json
+│   ├── CheapSharkService.kt        precios (sin clave)
 │   ├── GameApiService.kt           RAWG: searchGames, getGameDetails (key en BuildConfig)
 │   ├── NewsApiService.kt           NewsAPI: getEverything
 │   ├── GameDAO.kt                  DTOs RAWG @Serializable (Game, ApiResponse…)
 │   └── NewDAO.kt                   DTOs NewsAPI @Serializable (New, Article, Source)
 ├── viewmodel/
-│   ├── DDBBViewModel.kt            @HiltViewModel; estado usuario; delega en UserRepository
-│   ├── UserViewModel.kt            @HiltViewModel; formulario registro/login, ProfileInfo
-│   ├── GoogleViewModel.kt          VM plano (lo inicializa la Activity); Credential Manager
+│   ├── UserViewModel.kt            @HiltViewModel; identidad, perfil en vivo, formularios
+│   ├── LibraryViewModel.kt         @HiltViewModel; biblioteca, diario, stats, HLTB, recientes
+│   ├── SocialViewModel.kt          @HiltViewModel; feed, seguir, moderación, listas, amigos, muro
+│   ├── SteamViewModel.kt           @HiltViewModel; vinculación y sincronización de Steam
+│   ├── GoogleViewModel.kt          @HiltViewModel; Credential Manager
 │   ├── NewsViewModel.kt            @HiltViewModel; filtrado/ordenado de noticias
 │   ├── SearchViewModel.kt          @HiltViewModel; búsqueda y detalles de juegos
 │   └── ThemeViewModel.kt           @HiltViewModel; tema claro/oscuro (DataStore + scope inyectable)
 ├── ui/navigation/
-│   ├── NavHost.kt                  NavHost compose + grafo de 15 rutas
-│   └── BottomBarNavigation.kt      NavigationBar M3 (ModernStyledNavigationBar)
-├── ui/designsystem/GVTheme.kt      paletas M3 clara/oscura manual (toggle, no dinámico)
-├── ui/views/composables/           12 pantallas, todas @Composable (ver §5)
+│   ├── NavHost.kt                  NavHost compose + grafo de rutas (ver §5)
+│   └── BottomBarNavigation.kt      AppScaffold: dock flotante en compacto, rail en ancho
+├── ui/designsystem/                tema, tokens y componentes (ver §8)
+├── ui/views/composables/           pantallas @Composable (ver §5)
 ├── User.kt                         modelo ligero de usuario
 └── res/                            drawable (logos vectoriales), values, xml (backup rules)
 ```
@@ -183,41 +195,33 @@ Reglas de la capa de datos:
 
 ## 5. Rutas de navegación (NavHost.kt)
 
-`main` (home) · `login` · `news` (destino post-login) · `profile` · `gamelist` ·
-`gameSearch` · `register` · `passrecover` · `editProfile` · `social` ·
-`gameDetails/{gameId}` · `friendlist`.
+`main` (arranque sin sesión) · `login` · `register` · `passrecover` · `onboarding` ·
+`home` · `news` · `gameSearch` · `gameDetails/{gameId}` · `gamelist` · `diary` ·
+`stats` · `rewind` · `social` · `publicProfile/{uid}` · `friendlist` · `profile` ·
+`editProfile` · `ajustes` · `steam`.
 
-Barra inferior (BottomBarNavigation) visible en guest con 2 items y autenticado
-con 5 (Home, Search, gamelist, Social, Profile). Back hacia `main` con popUpTo.
+Con sesión iniciada, `MainActivity` navega a `home` (o a `onboarding` si falta) y saca
+`main` de la pila. Es el único punto de navegación post-login: no añadir otro.
+Barra (`AppScaffold`): invitado `news` y `gameSearch`; autenticado `home`,
+`gameSearch`, `gamelist`, `social` y `profile`.
 
-## 6. Estado actual (lo verificado)
+## 6. Estado actual
 
-- ✅ `assembleDebug`, `testDebugUnitTest` (11 tests: News/Search/Theme),
-  `assembleDebugAndroidTest` y `assembleRelease` (R8 + lintVital) pasan.
-- ✅ Sin APIs deprecadas conocidas en el código (One Tap migrada a Credential Manager).
-- ✅ R8 con reglas mínimas (`proguard-rules.pro`): solo atributos de crash traceability.
-- ✅ **F2 (30/09/2026):** 118 unitarios verdes (30 de lógica social), `lintDebug` limpio,
-  suite de reglas **94 checks**, `assembleDebug` + `assembleRelease`. E2E con dos cuentas en
-  emulador (CA2.1–CA2.10) y REST sin autenticar (403). Detalle en
-  [fase 2](../docs/roadmap/fase-2-social.md): perfil público, seguir asimétrico, feed en vivo,
-  me gusta, Top 4, listas, reportar/bloquear y migración de amigos a aristas.
-- 🟢 **F3 (02/10/2026):** T3.1–T3.11 hechas (D3.1–D3.8 cerradas), **198 unitarios** + **10
-  instrumentados** verdes, `lintDebug` limpio, release R8 OK. Recorrido en Pixel_9 con
-  cuenta QA (deep link, permiso, Jugar/Descartar, CA3.3 cruzado con el diario). Auditoría
-  ejecutada (apta); pendiente de validación del propietario. Detalle en
-  [fase 3](../docs/roadmap/fase-3-wow.md).
-- ⚠️ Pendiente de validación **en dispositivo** (no hubo emulador disponible):
-  smoke test de la app release, test de UI `BottomBarNavigationTest`, trazas de
-  android-profiler, baseline profiles.
-- ⚠️ Release sin firmar hasta que el usuario configure la keystore en local.properties.
+El detalle y la verificación de cada fase viven en `docs/roadmap/fase-N-*.md`
+([fase 2](docs/roadmap/fase-2-social.md), [fase 3](docs/roadmap/fase-3-wow.md)); el resumen, en
+`.control/roadmap.md`.
+
+- Pendiente: trazas de android-profiler y baseline profiles (diferidos a F4, D-T4).
+- Release firmado y arrancado en emulador (D-R1). Sin keystore en `local.properties` sale sin
+  firmar: ver `docs/release-signing.md`.
 
 ## 7. Convenciones para futuros cambios
 
 1. **Nuevas versiones → solo `libs.versions.toml`.** Nunca hardcodear en build files.
 2. **Secrets → `local.properties` + BuildConfig** (`NEWS_API_KEY`, `RAWG_API_KEY`,
-   keystore). Nunca en código fuente ni en el repo.
+   `STEAM_PROXY_URL`, keystore). Nunca en código fuente ni en el repo.
 3. **Inyección:** dependencias nuevas → `AppModule`; ViewModels nuevos →
-   `@HiltViewModel` + `@Inject` primario + secundario sin args (previews).
+   `@HiltViewModel` + `@Inject` primario (secundario sin args solo si lo usa un preview).
 4. **Red:** DTOs nuevos → `@Serializable` + `@SerialName` + **default en todos los
    campos** (parseo tolerante). Nada de Gson (eliminado).
 5. **UI:** Material 3 exclusivamente (Material 2 eliminado). Edge-to-edge: el
@@ -235,42 +239,36 @@ con 5 (Home, Search, gamelist, Social, Profile). Back hacia `main` con popUpTo.
 
 ## 8. Design system (fase UI 2026)
 
-**`DESIGN.md` es la fuente única de verdad visual** (leerlo antes de tocar UI).
-Dirección elegida y registrada en `docs/ui-redesign-2026-proposals.md`:
-*design-system-first cinematográfico con identidad editorial* — monocromo cálido
-+ spot verde ácido (#C8F135), Space Grotesk variable (Google Fonts provider,
-certs en `res/values/font_certs.xml`), física de muelles, portadas como
-protagonista.
+**`DESIGN.md` es la fuente única de verdad visual** (leerlo antes de tocar UI):
+galería limpia, un único acento interactivo (Action Blue; Sky Blue en oscuro) e
+Inter (Google Fonts provider, certs en `res/values/font_certs.xml`). Decisión en
+ADR-0010. `docs/ui-redesign-2026-proposals.md` es histórico.
 
 - **`ui/designsystem/`**: `GameVisionTheme` (marca + Material You opt-in),
-  `GVTypography`, `GVShapes`, `GVMotion`, `GVSharedTransition`
+  `GVTypography`, `GVShapes`, `GVSpacing`, `GVMotion`, `GVSharedTransition`
   (shared elements por CompositionLocals, no-op seguro en previews) y
-  componentes: GameCard, GameCover, NewsCard, RatingBadge, FriendAvatar,
-  GVSkeleton, EmptyState, GVButton, GVChip — todos con `@Preview`.
+  componentes: GameCover, RatingBadge, FriendAvatar, GVSkeleton, EmptyState,
+  GVButton, GVChip, GVSearchField, GVScreenHeader, OfflineBanner.
+  `GameCard.kt` y `NewsCard.kt` de `components/` no se usan: ver `DESIGN.md` §6
+  antes de tocarlos.
 - **Reglas UI**: cero spinners (solo skeletons), cero Material 2, cero
   gradientes decorativos, elevación por tono de superficie, un solo spot de
   color por pantalla. `SharedTransitionLayout` envuelve el NavHost en
   `MainActivity`; claves de shared element: `"cover-{gameId}"`.
 - **Pendiente**: Fase 4 restante: list-detail con Navigation 3 (`ListDetailSceneStrategy`)
   — nav3 1.2.0 estable existe y su metadato es compatible en principio; migración
-  atómica de las 15 rutas a NavKeys (ver skill `navigation-3`). El área de
+  atómica de todas las rutas de §5 a NavKeys (ver skill `navigation-3`). El área de
   navegación adaptativa (barra↔rail, `AppScaffold`) ya está implementada y
   validada en emulador.
 
-## 8bis. Validación en emulador (27/09/2026)
+## 8bis. Trampas vistas en emulador
 
-Emulador `Pixel_9` (API 36). La app corre sin crashes; NewsAPI y RAWG fluyen con
-datos reales; tests instrumentados en verde. **Hallazgos corregidos en runtime:**
-- Los roles `secondaryContainer` y `surfaceContainer*` que no se definían en
-  `GVTheme` heredaban el tono LAVANDA del baseline M3 (barra de navegación y
-  campos de texto). Regla: al tocar el tema, definir SIEMPRE la familia de
-  superficies completa.
-- La API de `NavigationSuiteScaffold` cambió en 1.4.0: el contenido ya no
-  recibe `PaddingValues`; `AppScaffold` usa doble camino (Scaffold+barra en
-  compacto, suite+rail en ancho medio/expandido).
-- Arranque del emulador: la imagen android-36 venía sin `encryptionkey.img`
-  (se copió de android-36.1); si el AVD falla con "failed to create encrypt
-  partition", revisar eso.
+- Los roles `secondaryContainer` y `surfaceContainer*` que no se definan en `GVTheme` heredan el
+  tono lavanda del baseline M3. Al tocar el tema, definir la familia de superficies completa.
+- `NavigationSuiteScaffold` (1.4.0) ya no pasa `PaddingValues` al contenido: `AppScaffold` usa
+  doble camino (Scaffold+barra en compacto, suite+rail en ancho medio/expandido).
+- Si el AVD android-36 falla con "failed to create encrypt partition", le falta
+  `encryptionkey.img` (se copia de android-36.1).
 
 ## 9. Próxima frontera (acordado con el propietario)
 
