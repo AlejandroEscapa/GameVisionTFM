@@ -97,10 +97,10 @@ ver [entorno de pruebas](../metodologia/entorno-pruebas.md).
 
 | Campo | Valor |
 |---|---|
-| Email | `gamevision@gmail.com` |
+| Email | `<correo-qa-1>` |
 | Nombre / usuario | QA GameVision |
-| UID | `gKfQYvAdiBOezcGnrWo3rH0nUmY2` |
-| Documento perfil | `users/gamevision@gmail.com` |
+| UID | `<uid-qa-1>` |
+| Documento perfil | `users/<correo-qa-1>` |
 | Credenciales | `.secrets/qa-user.md` (local, fuera del repo) |
 
 > **Nota de arquitectura detectada:** el **perfil** se guarda en `users/{email}` (UserRepository)

@@ -45,8 +45,7 @@
   `Text` de M2 en LoginScreen, SocialScreen y BottomBarNavigation).
 - Mezcla **LiveData + StateFlow**.
 - **Dos API keys hardcodeadas en el código fuente**: NewsAPI en
-  `NewsViewModel.kt` (`860f15b6…`) y RAWG dos veces en `GameApiService.kt`
-  (`f1d385d0…`).
+  `NewsViewModel.kt` y RAWG dos veces en `GameApiService.kt`.
 - **Cero tests reales**: solo `ExampleUnitTest` / `ExampleInstrumentedTest`
   de la plantilla.
 - Release **sin minify** (`isMinifyEnabled = false`), `proguard-rules.pro` vacío

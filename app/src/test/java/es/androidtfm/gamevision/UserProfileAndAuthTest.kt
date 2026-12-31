@@ -23,7 +23,7 @@ class UserProfileAndAuthTest {
     @Test
     fun `fromMap normaliza valores nulos a cadena vacia`() {
         val map = mapOf<String, Any?>(
-            "email" to "alex@gmail.com",
+            "email" to "alex@example.com",
             "nameSurname" to "Alejandro Escapa",
             "username" to "alex",
             "description" to null,
@@ -40,7 +40,7 @@ class UserProfileAndAuthTest {
         assertEquals("", profile.country)
         assertEquals("", profile.imageUri)
         // El email es un CAMPO del documento (ADR-0008).
-        assertEquals("alex@gmail.com", profile.email)
+        assertEquals("alex@example.com", profile.email)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package es.androidtfm.gamevision.helpers
 
+import androidx.test.platform.app.InstrumentationRegistry
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
@@ -12,17 +13,23 @@ import org.junit.Assert.assertTrue
  *
  * Cuentas QA del entorno de pruebas (docs/metodologia/entorno-pruebas.md) y
  * utilidades comunes: login con timeout, saneado de bloqueos residuales.
+ * Los datos de las cuentas no viven en el repo: llegan como argumentos del runner
+ * (docs/metodologia/entorno-pruebas.md, «Tests instrumentados»).
  * El objetivo es que el próximo instrumentado cueste minutos, no redescubrir
  * el andamiaje.
  */
 
 object QaAccounts {
-    const val QA1_EMAIL = "gamevision@gmail.com"
-    const val QA1_PASS = "1234561"
-    const val QA2_EMAIL = "gamevision2@gmail.com"
-    const val QA2_PASS = "1234562"
-    const val QA1_UID = "gKfQYvAdiBOezcGnrWo3rH0nUmY2"
-    const val QA2_UID = "4nsmmGu6g3R7XGLkDR5trFfB2BF2"
+    val QA1_EMAIL get() = arg("qa1Email")
+    val QA1_PASS get() = arg("qa1Pass")
+    val QA2_EMAIL get() = arg("qa2Email")
+    val QA2_PASS get() = arg("qa2Pass")
+    val QA1_UID get() = arg("qa1Uid")
+    val QA2_UID get() = arg("qa2Uid")
+
+    private fun arg(name: String): String =
+        InstrumentationRegistry.getArguments().getString(name)
+            ?: error("Falta el argumento del runner '$name' (docs/metodologia/entorno-pruebas.md)")
 
     /** Cierra sesión previa y autentica con la cuenta indicada (Firebase real). */
     fun loginAs(email: String, pass: String): FirebaseAuth {

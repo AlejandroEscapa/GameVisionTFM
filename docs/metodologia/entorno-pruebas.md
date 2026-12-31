@@ -9,12 +9,12 @@
 
 | Campo | Valor |
 |---|---|
-| Email | `gamevision@gmail.com` |
+| Email | `<correo-qa-1>` |
 | Nombre completo | QA GameVision |
 | Nombre de usuario | QA GameVision |
-| UID (Firebase Auth) | `gKfQYvAdiBOezcGnrWo3rH0nUmY2` |
+| UID (Firebase Auth) | `<uid-qa-1>` |
 | Proyecto | `gamevision-tfm-b1b4d` |
-| Documento Firestore | `users/gamevision@gmail.com` |
+| Documento Firestore | `users/<correo-qa-1>` |
 | Alta | 2026-09-29 (registrada desde la app) |
 
 > **Contraseña:** en `.secrets/qa-user.md` (local). Es simple a propósito (entorno de pruebas).
@@ -27,7 +27,20 @@
 ## Cómo entrar
 1. Emulador `Pixel_9` con la app instalada.
 2. Login → email y contraseña del usuario QA.
-3. Al entrar, el perfil `users/gamevision@gmail.com` ya existe en Firestore.
+3. Al entrar, el perfil `users/<correo-qa-1>` ya existe en Firestore.
+
+## Tests instrumentados
+Los tests que inician sesión leen las dos cuentas QA de los argumentos del runner. Van en
+`~/.gradle/gradle.properties` (fuera del repo):
+
+```properties
+android.testInstrumentationRunnerArguments.qa1Email=<correo-qa-1>
+android.testInstrumentationRunnerArguments.qa1Pass=<contraseña>
+android.testInstrumentationRunnerArguments.qa1Uid=<uid-qa-1>
+android.testInstrumentationRunnerArguments.qa2Email=<correo-qa-2>
+android.testInstrumentationRunnerArguments.qa2Pass=<contraseña>
+android.testInstrumentationRunnerArguments.qa2Uid=<uid-qa-2>
+```
 
 ## Pendiente
 - Verificar la **foto de perfil**: bloqueada por el coste de Firebase Storage (ver

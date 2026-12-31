@@ -105,8 +105,8 @@ Para un usuario de **Google la app funciona entera hoy** con las reglas actuales
 
 ### Seguridad (crítico, verificado)
 
-- **La colección `users` es legible SIN autenticar**: leí
-  `alex.escapax@gmail.com` solo con la API key (que viaja dentro del APK).
+- **La colección `users` es legible SIN autenticar**: leí el documento de un usuario
+  solo con la API key (que viaja dentro del APK).
 - Por tanto **todos los passwords en claro y los datos personales están
   expuestos** a cualquiera que descompile el APK. `loginCheck` en cliente es
   trivialmente evitable.
@@ -127,12 +127,10 @@ Se migró la autenticación email/password a Firebase Authentication:
 
 ### Migración de usuarios existentes
 
-- Cuentas creadas en Auth: `alex@gmail.com`, `fel@gmail.com`, `james@gmail.com`,
-  `tester@gamevision.com` (registrado desde la app).
-- Ya existían en Auth (probablemente vía Google): `alex.escapax@gmail.com`,
-  `javi@gmail.com`, `prueba@gmail.com`, `pruebavideo@gmail.com`.
+- Cuentas creadas en Auth: cuatro (una, registrada desde la app).
+- Ya existían en Auth (probablemente vía Google): otras cuatro.
 - Passwords: los guardados tenían < 6 caracteres (Firebase Auth exige 6), así que
-  se asignó temporalmente **`123412`**. Cualquiera puede cambiarla con
+  se asignó una contraseña temporal. Cualquiera puede cambiarla con
   "Recuperar contraseña", que ahora sí envía el correo.
 - `aa` y `ee` no son emails válidos: quedan como documentos huérfanos, sin cuenta.
 
@@ -147,7 +145,7 @@ Firebase Console → Firestore Database → **Reglas** → pegar el contenido de
 TFM, no para producción.
 
 Después de publicarla: **registrar el usuario desde la app** (Registro →
-alex@gmail.com / 1234). El registro sí escribe el campo `password`, y el login
+`<correo>` / `<contraseña>`). El registro sí escribe el campo `password`, y el login
 funcionará. Los usuarios antiguos sin `password` seguirán sin poder entrar
 habría que añadirles el campo a mano en la consola.
 
@@ -169,6 +167,6 @@ Es un cambio de arquitectura de autenticación (aprox. una sesión de trabajo).
 
 ```bash
 # (Histórico) Verificar lectura/escritura desde fuera de la app — ya no funciona
-KEY=AIzaSyCwN3dsDzSF7qg0zRKiuuQSNHC3zKBrJMo
+KEY=<API_KEY>
 curl "https://firestore.googleapis.com/v1/projects/gamevision-tfm-b1b4d/databases/(default)/documents/users/EMAIL?key=$KEY"
 ```

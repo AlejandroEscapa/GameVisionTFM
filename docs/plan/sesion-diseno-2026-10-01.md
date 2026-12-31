@@ -49,7 +49,7 @@
 - **Ajustes v1**: modo noche y privacidad reales, esqueleto honesto con «Próximamente».
 
 **Steam (fase 1, activa)**
-- `steam-worker/` desplegado en `https://gv-steam.gamevision.workers.dev` y **verificado en vivo**.
+- `steam-worker/` desplegado en `https://your-worker.workers.dev` y **verificado en vivo**.
 - Vinculación por OpenID 2.0 en Auth Tab (nunca WebView) con pantalla de consentimiento,
   e **import de horas reales** a la biblioteca (máximo local/Steam, sin inventar sesiones).
 

@@ -230,7 +230,7 @@ service cloud.firestore {
    - `history` → **se descarta** (pasa a ser local en el dispositivo),
    - `friends`/`messages` → migrados a la clave `uid`.
 4. Borrar los documentos basura `aa` y `ee` (decisión D0.2 ya cerrada).
-5. Verificar con el criterio CA0.4 (los juegos de `alex@gmail.com` siguen ahí).
+5. Verificar con el criterio CA0.4 (los juegos de `<correo>` siguen ahí).
 6. Herramienta: script one-shot con Admin SDK (queda en `scripts/`, sin secretos) — o edición manual en
    consola si preferimos cero código para 3 usuarios. **Con backup previo en ambos casos.**
 
