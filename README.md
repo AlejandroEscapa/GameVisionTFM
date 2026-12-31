@@ -1,388 +1,102 @@
-# 🎮 GameVision
+# GameVision
 
-### Gaming Social Network & Discovery Platform for Android
+[![CI](https://github.com/AlejandroEscapa/GameVisionTFM/actions/workflows/ci.yml/badge.svg)](https://github.com/AlejandroEscapa/GameVisionTFM/actions/workflows/ci.yml)
 
-> **Trabajo de Fin de Máster** · Tokio School · Curso 2026
->
-> *A modern Android application focused on video game discovery, gaming news, social interaction, and personalized game tracking.*
+Android app to keep track of your video game library: what you are playing, what is next, hours, ratings and reviews. It suggests what to play based on the time you have, and lets you follow other players and see their activity.
 
----
+Written in Kotlin with Jetpack Compose. The interface is in Spanish.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg?style=flat-square" alt="License: All Rights Reserved">
-  <img src="https://img.shields.io/badge/Kotlin-2.1.0-7F52FF?style=flat-square&logo=kotlin" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Jetpack%20Compose-Ready-4285F4?style=flat-square&logo=jetpackcompose" alt="Compose">
-  <img src="https://img.shields.io/badge/minSdk-24-green?style=flat-square" alt="minSdk">
-  <img src="https://img.shields.io/badge/targetSdk-35-green?style=flat-square" alt="targetSdk">
-</p>
-
----
-
-## 📑 Table of Contents
-
-- [Overview](#-overview)
-- [Screenshots](#-screenshots)
-- [Key Features](#-key-features)
-- [Architecture](#-architecture)
-- [Technology Stack](#-technology-stack)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [Core Modules](#-core-modules)
-- [Security](#-security)
-- [Testing](#-testing)
-- [Citing This Work](#-citing-this-work)
-- [Author](#-author)
-- [License](#-license)
-- [Project Vision](#-project-vision)
-
----
-
-## 📖 Overview
-
-GameVision is a native Android application built using modern Android development practices. The platform combines **video game discovery**, **real-time gaming news**, **social features**, **user profiles**, and **personalized game management** into a unified mobile experience.
-
-The project follows an **MVVM + Clean Architecture** approach and leverages **Jetpack Compose** for a fully declarative UI, adhering to **Material Design 3** guidelines.
-
-> **Academic context**: This project was developed as part of a Master's Thesis (TFM) to demonstrate proficiency in mobile application development, software architecture, and modern Android technologies.
-
----
-
-## 📸 Screenshots
-
-| Home | Game Details | Profile | Social |
-|------|-------------|---------|--------|
-| *[Screenshot]* | *[Screenshot]* | *[Screenshot]* | *[Screenshot]* |
-
----
-
-## ✨ Key Features
-
-### 🎮 Video Game Discovery
-- **RAWG API** integration for comprehensive game search
-- Detailed game information pages with metadata
-- Ratings, genres, and platform support visualization
-- Screenshot galleries and game trailers
-
-### 📰 Gaming News
-- Real-time gaming news feed via external API aggregation
-- Dynamic content updates with pull-to-refresh
-- Category-based filtering
-
-### 👥 Social Platform
-- Friend management system (add, remove, search)
-- Social interaction capabilities
-- User profile discovery
-
-### 👤 User Profiles
-- Editable profiles with avatar support
-- Personal information management
-- Country and username configuration
-- Bio descriptions
-
-### ❤️ Personal Library
-- Game history tracking
-- Favorite game management
-- Personalized collections with categories
-
-### 🔐 Authentication
-- Firebase Authentication
-- Google Sign-In via Credential Manager
-- Guest access mode (no account required)
-
-### 🌙 User Experience
-- Dark / Light Theme with system-follow mode
-- Persistent settings via Jetpack DataStore
-- Material Design 3 components
-- Responsive Compose UI
-
----
-
-## 🏗 Architecture
-
-GameVision follows **Clean Architecture** principles with **MVVM** in the presentation layer:
-
-```text
-┌─────────────────────────────────────────────-┐
-│              PRESENTATION LAYER              │
-│  ┌──────────────┐  ┌──────────────────────┐  │
-│  │  Compose UI  │  │  Navigation Compose  │  │
-│  └──────┬───────┘  └──────────┬───────────┘  │
-│         │                     │              │
-│  ┌──────▼─────────────────────▼───────────┐  │
-│  │              ViewModels                 │ │
-│  │  UserVM · SearchVM · NewsVM · ThemeVM   │ │
-│  │  GoogleVM · DDBBVM                      │ │
-│  └──────────────────┬──────────────────────┘ │
-└─────────────────────┼────────────────────────┘
-                      │
-┌─────────────────────▼────────────────────────┐
-│                DOMAIN LAYER                  │
-│  ┌──────────────┐  ┌──────────────────────┐  │
-│  │   Use Cases  │  │    Repositories      │  │
-│  └──────────────┘  └──────────────────────┘  │
-└─────────────────────┬────────────────────────┘
-                      │
-┌─────────────────────▼────────────────────────┐
-│                 DATA LAYER                   │
-│  ┌──────────┐ ┌──────────┐ ┌──────────────┐  │
-│  │ Retrofit │ │Firestore │ │  Room +      │  │
-│  │  (RAWG)  │ │ (Cloud)  │ │  DataStore   │  │
-│  └──────────┘ └──────────┘ └──────────────┘  │
-└──────────────────────────────────────────────┘
-```
-
-### Design Patterns Used
-- **MVVM** — Separation of UI logic via ViewModels
-- **Repository Pattern** — Single source of truth
-- **Dependency Injection** — Hilt for compile-time DI
-- **Observer Pattern** — StateFlow / SharedFlow
-- **Navigation Component** — Type-safe navigation
-
----
-
-## 🛠 Technology Stack
-
-| Category | Technology | Version |
-|----------|-----------|---------|
-| Language | Kotlin | 2.1+ |
-| UI Toolkit | Jetpack Compose | 1.7+ |
-| Architecture | MVVM + Clean Architecture | — |
-| Navigation | Navigation Compose | 2.8+ |
-| Authentication | Firebase Auth | Latest |
-| Login | Google Sign-In + Credential Manager | Latest |
-| Local DB | Room | 2.6+ |
-| Cloud DB | Firebase Firestore | Latest |
-| Networking | Retrofit + OkHttp | 2.11+ |
-| Local Storage | Jetpack DataStore | 1.1+ |
-| DI | Hilt | 2.51+ |
-| Async | Kotlin Coroutines + Flow | 1.9+ |
-| Image Loading | Coil | 3.0+ |
-| Design System | Material Design 3 | Latest |
-| Build System | Gradle KTS | 8.7+ |
-
----
-
-## 📂 Project Structure
-
-```text
-app/
-├── src/
-│   ├── main/java/com/gamevision/app/
-│   │   ├── datastore/            # DataStore preferences
-│   │   ├── di/                   # Hilt modules
-│   │   ├── domain/               # Use cases & domain models
-│   │   ├── data/
-│   │   │   ├── local/            # Room DAOs, entities
-│   │   │   ├── remote/           # Retrofit, Firestore
-│   │   │   └── repository/
-│   │   ├── retrofit/             # API service interfaces
-│   │   ├── ui/
-│   │   │   ├── navigation/       # NavGraph & routes
-│   │   │   ├── theme/            # Material 3 theming
-│   │   │   └── views/            # Feature composables
-│   │   └── viewmodel/            # ViewModels
-│   ├── test/                     # Unit tests
-│   └── androidTest/              # Instrumented tests
-├── build.gradle.kts
-└── google-services.json          # (gitignored)
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-| Tool | Minimum Version |
-|------|----------------|
-| Android Studio | Hedgehog (2023.1+) |
-| Android SDK | 35 |
-| JDK | 17+ |
-| Gradle | 8.7+ (wrapper included) |
-
-### Required Accounts & Keys
-
-- **Firebase Project** — Auth + Firestore enabled → [console.firebase.google.com](https://console.firebase.google.com)
-- **RAWG API Key** — Free tier → [rawg.io/apidocs](https://rawg.io/apidocs)
-- **NewsAPI Key** — Free tier → [newsapi.org](https://newsapi.org)
-
-### Installation
-
-```bash
-# 1. Clone
-git clone https://github.com/AlejandroEscapa/GameVisionTFM.git
-cd GameVisionTFM
-
-# 2. Firebase setup
-#    - Create project at console.firebase.google.com
-#    - Enable Authentication + Firestore
-#    - Download google-services.json → place in app/
-
-# 3. API Keys (create local.properties — NEVER commit this file)
-#    local.properties:
-#    RAWG_API_KEY=your_rawg_key_here
-#    NEWS_API_KEY=your_news_key_here
-
-# 4. Build
-./gradlew assembleDebug
-
-# 5. Run on device/emulator
-#    Open in Android Studio → Run 'app'
-```
-
-### 🔐 API Key Management (Production)
-
-```kotlin
-// build.gradle.kts — secure access via BuildConfig
-android {
-    defaultConfig {
-        buildConfigField("String", "RAWG_API_KEY", 
-            project.findProperty("RAWG_API_KEY") ?: "\"\"")
-        buildConfigField("String", "NEWS_API_KEY", 
-            project.findProperty("NEWS_API_KEY") ?: "\"\"")
-    }
-}
-```
-
----
-
-## 📱 Core Modules
-
-### 🔐 Authentication Module
-- Firebase Authentication (Email/Password)
-- Google Sign-In via Credential Manager
-- Guest mode — browse without account
-- Session persistence
-
-### 📰 News Module
-- Gaming news retrieval from external APIs
-- Pull-to-refresh feed
-- Error handling with retry logic
-
-### 🔍 Search Module
-- Game search via RAWG API (debounced input)
-- Detailed game views: metadata, ratings, platforms
-- Screenshot gallery with zoom
-- Pagination for large result sets
-
-### 👥 Social Module
-- Friend search by username
-- Friend request / accept / decline flow
-- User profile viewing
-- Real-time updates via Firestore
-
-### ❤️ Library Module
-- Add/remove favorites
-- Game history: played, playing, want to play
-- Local persistence (Room) + Firestore sync
-
----
-
-## 🔒 Security
-
-### Current Measures
-- API keys in `local.properties` (gitignored)
-- Firebase Authentication for user identity
-- Firestore security rules
-- Google OAuth 2.0 standards
-
----
-
-## 🧪 Testing
-
-```bash
-# Unit tests (JVM)
-./gradlew test
-
-# Instrumented tests (device/emulator required)
-./gradlew connectedAndroidTest
-
-# Coverage report
-./gradlew testDebugUnitTestCoverage
-```
-
-### Testing Strategy
-| Layer | Framework | Focus |
-|-------|-----------|-------|
-| Unit | JUnit 5 + MockK | ViewModels, Use Cases, Repositories |
-| Integration | Firebase Emulator | Firestore reads/writes |
-| UI | Compose Testing | Composable rendering, navigation |
-| E2E | Espresso + UIAutomator | Full user flows |
-
----
-
-## 📚 Citing This Work
-
-### APA 7th Edition
-> Olivares Escapa, A. (2026). *GameVision: Gaming Social Network & Discovery Platform for Android* [Master's Thesis, Tokio School]. GitHub. https://github.com/AlejandroEscapa/GameVisionTFM
-
-### BibTeX
-```bibtex
-@mastersthesis{olivares_gamevision,
-  author  = {Alejandro Olivares Escapa},
-  title   = {{GameVision}: Gaming Social Network \& Discovery Platform for Android},
-  school  = {Tokio School},
-  year    = {2026},
-  type    = {Master's Thesis (TFM)},
-  url     = {https://github.com/AlejandroEscapa/GameVisionTFM}
-}
-```
-
-> See [CITATION.cff](CITATION.cff) for machine-readable metadata.
-
----
-
-## 👨‍💻 Author
-
-**Alejandro Olivares Escapa**
-
-<p align="left">
-  <a href="https://github.com/AlejandroEscapa">
-    <img src="https://img.shields.io/badge/GitHub-000?style=flat-square&logo=github" alt="GitHub">
-  </a>
-  <a href="https://linkedin.com/in/alejandro-olivares-escapa">
-    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin" alt="LinkedIn">
-  </a>
-</p>
-
-Software Engineer · Frontend & Mobile Developer · Kotlin & Angular Specialist
-
----
-
-## 📄 License
-
-**All Rights Reserved**
-
-This project is the intellectual property of Alejandro Olivares Escapa.
-It is shared publicly for **portfolio and academic evaluation purposes only**.
-
-You may:
-- View the code for learning/evaluation
-- Reference it with proper citation (see [CITATION.cff](CITATION.cff))
-
-You may NOT:
-- Copy, fork, modify, or distribute this code
-- Use it in whole or part for commercial or personal projects
-- Claim authorship
-
-For licensing inquiries, contact via [GitHub](https://github.com/AlejandroEscapa) or [LinkedIn](https://linkedin.com/in/alejandro-olivares-escapa).
-
----
-
-## ⭐ Project Vision
-
-> *GameVision aims to be the definitive mobile gaming ecosystem — where players discover new titles, stay informed with industry news, build communities, and track their gaming journey — all through a modern, performant Android-native experience.*
-
----
-
-<div align="center">
-
-<p>
-  <img src="https://img.shields.io/badge/Built%20with-Kotlin-7F52FF?style=for-the-badge&logo=kotlin" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Built%20with-Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose" alt="Compose">
-  <img src="https://img.shields.io/badge/Built%20with-Firebase-FFCA28?style=for-the-badge&logo=firebase" alt="Firebase">
-</p>
-
-**Built with ❤️ by [Alejandro Olivares Escapa](https://github.com/AlejandroEscapa)**
-
-</div>
+| Game page | Library, dark theme |
+|---|---|
+| <img src="docs/plan/re-anclaje-2026-10/nuevo-03-ficha.jpg" width="240" alt="Game page for Stardew Valley with its rating, release date and genres"> | <img src="docs/plan/re-anclaje-2026-10/nuevo-06-biblioteca-oscura.jpg" width="240" alt="Library in dark theme showing the games being played"> |
+
+*Screenshots from an earlier build of version 2. The navigation bar and the library have been redesigned since.*
+
+## Background
+
+The first version (January–February 2025) was my Master's final project at Tokio School and was graded 9/10. I rebuilt and extended the app from September 2026 on; most of what is described below belongs to that second stage. [The state of the original version](docs/previous-repo-state.md) is documented for comparison (in Spanish, like the rest of the docs).
+
+## What it does
+
+- **Library:** seven statuses, playtime, ratings, reviews, favourites, a play diary and statistics.
+- **What to play now:** ranks the games you are playing or have paused by time available, time left, favourite genres and mood, and explains each suggestion.
+- **Yearly recap:** a summary of your year that you can share as an image.
+- **Social:** follow players, activity feed, posts, likes, public and private lists, private profiles, blocking and reporting.
+- **Discovery:** game search and details from RAWG, gaming news, and deals for wishlisted games.
+- **Steam:** link an account and sync playtime.
+- **Offline:** games and searches you have already opened stay available without a connection.
+- **Accounts:** email and password or Google. Guests can browse news and search.
+
+## How it is built
+
+A single Gradle module (`:app`) following MVVM: Compose screens, Hilt view models exposing Kotlin flows, and repositories over Firestore, Room and Retrofit.
+
+Good places to start reading:
+
+| Topic | File |
+|---|---|
+| Recommendation logic, a pure function with no Android dependencies | [`RecommendationEngine.kt`](app/src/main/java/es/androidtfm/gamevision/data/library/RecommendationEngine.kt) |
+| Offline game catalogue: a caching decorator over the RAWG client | [`CachedGameCatalog.kt`](app/src/main/java/es/androidtfm/gamevision/data/catalog/CachedGameCatalog.kt) |
+| Follows, feed, likes and blocks | [`SocialRepository.kt`](app/src/main/java/es/androidtfm/gamevision/data/repository/SocialRepository.kt) |
+| Access control: closed by default, owner checks by user ID | [`firestore.rules`](firebase/firestore.rules) |
+| Proxy that keeps the Steam key out of the app (Cloudflare Worker) | [`steam-worker/src/index.js`](steam-worker/src/index.js) |
+
+The reasons behind the main decisions are in the [architecture decision records](docs/metodologia/adr).
+
+| Area | Technology |
+|---|---|
+| Language and UI | Kotlin 2.4, Jetpack Compose, Material 3, Navigation Compose |
+| Injection and background work | Hilt, WorkManager |
+| Data | Room, DataStore, Cloud Firestore |
+| Network and images | Retrofit, kotlinx.serialization, Coil 3 |
+| Firebase | Authentication, Firestore, Analytics, Crashlytics |
+| Build | Gradle (Kotlin DSL), Android Gradle Plugin 9.4, min SDK 33, target SDK 36 |
+
+Exact versions are in [`libs.versions.toml`](gradle/libs.versions.toml). External data comes from RAWG, NewsAPI, CheapShark and Steam. Game length estimates come from an unofficial HowLongToBeat client.
+
+## Tests and CI
+
+| What | Where | Command |
+|---|---|---|
+| Unit tests (205) | [`app/src/test`](app/src/test) | `./gradlew testDebugUnitTest` |
+| Firestore security rules, on the local emulator | [`firebase-tests`](firebase-tests) | `cd firebase-tests && npm install && npm test` |
+| Instrumented UI tests (10) | [`app/src/androidTest`](app/src/androidTest) | `./gradlew connectedDebugAndroidTest` |
+
+[GitHub Actions](.github/workflows/ci.yml) runs the unit tests, a debug build and the rules tests on every pull request and push to `master`. Instrumented tests are started manually because they need a real Firebase project.
+
+## Running it
+
+You need JDK 17, the Android SDK (platform 37) and a device or emulator with Android 13 or later. The rules tests need JDK 21 and Node 22.
+
+1. Create a Firebase project with an Android app whose package is `es.androidtfm.gamevision`, enable Authentication (email and Google) and Firestore, and save its `google-services.json` in `app/`. Then deploy the rules and indexes to it:
+
+   ```bash
+   npx firebase-tools deploy --only firestore:rules,firestore:indexes --project your-project-id
+   ```
+
+2. Add your keys to `local.properties`, which Git ignores:
+
+   ```properties
+   newsApiKey=your_newsapi_key
+   rawgApiKey=your_rawg_key
+   # Optional, only for Steam: URL of your own steam-worker deployment
+   steamProxyUrl=https://your-worker.workers.dev
+   ```
+
+3. Build and install it:
+
+   ```bash
+   ./gradlew installDebug
+   ```
+
+## Status
+
+Version 2.0.0, in active development. Home-screen widget, push notifications and tablet layouts are still pending. See the [roadmap](docs/roadmap/README.md).
+
+## Author, citation and license
+
+Alejandro Olivares Escapa · [GitHub](https://github.com/AlejandroEscapa) · [LinkedIn](https://linkedin.com/in/alejandro-olivares-escapa)
+
+To cite the project, use [CITATION.cff](CITATION.cff).
+
+All rights reserved. The code is public for portfolio and academic evaluation: you may read it and reference it with proper citation, but not copy, fork, modify, distribute or use it in other projects, or claim authorship. For licensing inquiries, contact me through GitHub or LinkedIn.
